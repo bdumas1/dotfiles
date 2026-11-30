@@ -95,3 +95,64 @@ hl.config({
 		},
 	},
 })
+
+-- =============================================================================
+-- CORRECTIF COULEURS DU DELL 24" U2414H (image pâle et terne)
+-- =============================================================================
+--
+-- Problème : le mode 1920x1080@60 standard est le même que celui des télévisions.
+-- Le pilote Intel le reconnaît et envoie alors les couleurs "façon télé" (plage limitée) :
+-- le noir devient gris foncé et le blanc gris clair → image délavée.
+-- Hyprland ne permet pas de forcer la plage complète (réglage "Broadcast RGB").
+--
+-- Contournement : même image, mais envoyée avec des timings différents (modeline CVT-RB,
+-- ~59,7 Hz au lieu de 60). Le pilote ne reconnaît plus le mode télé → vrai noir, vrai blanc.
+--
+-- Pourquoi intercepter hl.monitor : monitors.lua est réécrit par nwg-displays à chaque "Apply"
+-- (retour au 60 Hz standard). Ce fichier est chargé AVANT monitors.lua : on enveloppe hl.monitor
+-- pour remplacer le mode de la règle visant le U2414H par la modeline. Le 60 Hz n'est donc jamais
+-- demandé → pas de double modeset (clignotement) à chaque `hyprctl reload`.
+-- L'écran est retrouvé par son modèle/numéro de série (son nom DP-x peut changer en daisy chain),
+-- et on garde la position choisie dans nwg-displays.
+--
+-- Au démarrage, les écrans ne sont pas encore connus pendant la lecture de la config :
+-- le hook "hyprland.start" applique alors la modeline (un clignotement au boot, sans gravité).
+--
+-- Vérifier : `hyprctl monitors` → le 24" doit afficher 59.717 Hz (et non 60.000).
+local U2414H_DESC = "DELL U2414H 292K46AP0M0L"
+local U2414H_MODELINE = "modeline 138.50 1920 1968 2000 2080 1080 1083 1088 1111 +hsync -vsync"
+
+local function is_u2414h(output)
+	for _, m in ipairs(hl.get_monitors()) do
+		if m.name == output and m.description:find(U2414H_DESC, 1, true) then
+			return true
+		end
+	end
+	return false
+end
+
+local original_monitor = hl.monitor
+hl.monitor = function(rule, ...)
+	if type(rule) == "table" and rule.output and rule.mode and is_u2414h(rule.output) then
+		local patched = {}
+		for k, v in pairs(rule) do
+			patched[k] = v
+		end
+		patched.mode = U2414H_MODELINE
+		rule = patched
+	end
+	return original_monitor(rule, ...)
+end
+
+hl.on("hyprland.start", function()
+	for _, m in ipairs(hl.get_monitors()) do
+		if m.description:find(U2414H_DESC, 1, true) then
+			original_monitor({
+				output = m.name,
+				mode = U2414H_MODELINE,
+				position = m.x .. "x" .. m.y,
+				scale = 1.0,
+			})
+		end
+	end
+end)
