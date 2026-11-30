@@ -49,6 +49,11 @@ link_files yazi "${CONFIG_DIR}/yazi"
 mkdir -p "${CONFIG_DIR}/hypr/custom"
 link_files hypr/custom "${CONFIG_DIR}/hypr/custom"
 
+# nwg-displays (profils uniquement ; config et active_profile.json restent locaux)
+mkdir -p "${CONFIG_DIR}/nwg-displays"
+[ -L "${CONFIG_DIR}/nwg-displays/profiles" ] || rm -rf "${CONFIG_DIR}/nwg-displays/profiles"
+link_files nwg-displays/profiles "${CONFIG_DIR}/nwg-displays/profiles"
+
 # Sway
 link_files sway "${CONFIG_DIR}/sway"
 
