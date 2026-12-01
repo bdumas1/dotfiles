@@ -36,8 +36,10 @@ end
 hl.bind("SUPER + SHIFT + G", hl.dsp.group.toggle(), { description = "Toggle group" })
 hl.bind("SUPER + SHIFT + I", hl.dsp.group.lock({ action = "toggle" }), { description = "Lock active group" })
 
-hl.bind("SUPER + Left", hl.dsp.group.prev(), { description = "Previous window in group" })
-hl.bind("SUPER + Right", hl.dsp.group.next(), { description = "Next window in group" })
+hl.unbind("SUPER + Left")
+hl.unbind("SUPER + Right")
+hl.bind("SUPER + Left", hl.dsp.focus({ direction = "l" }), { description = "Focus left (group tabs first)" })
+hl.bind("SUPER + Right", hl.dsp.focus({ direction = "r" }), { description = "Focus right (group tabs first)" })
 
 hl.bind(
 	"SUPER + SHIFT + Left",

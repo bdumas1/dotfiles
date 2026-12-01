@@ -94,6 +94,9 @@ hl.config({
 			text_color_inactive = "rgba(E5E1E9FF)",
 		},
 	},
+	binds = {
+		movefocus_cycles_groupfirst = true,
+	},
 })
 
 -- =============================================================================
