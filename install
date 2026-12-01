@@ -49,6 +49,11 @@ link_files yazi "${CONFIG_DIR}/yazi"
 mkdir -p "${CONFIG_DIR}/hypr/custom"
 link_files hypr/custom "${CONFIG_DIR}/hypr/custom"
 
+# illogical-impulse / Quickshell (config.json uniquement ; le reste du dossier est géré par l'installeur)
+mkdir -p "${CONFIG_DIR}/illogical-impulse"
+[ -L "${CONFIG_DIR}/illogical-impulse/config.json" ] || rm -f "${CONFIG_DIR}/illogical-impulse/config.json"
+link_files illogical-impulse/config.json "${CONFIG_DIR}/illogical-impulse/config.json"
+
 # nwg-displays (profils uniquement ; config et active_profile.json restent locaux)
 mkdir -p "${CONFIG_DIR}/nwg-displays"
 [ -L "${CONFIG_DIR}/nwg-displays/profiles" ] || rm -rf "${CONFIG_DIR}/nwg-displays/profiles"
