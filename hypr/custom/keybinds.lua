@@ -41,16 +41,23 @@ hl.unbind("SUPER + Right")
 hl.bind("SUPER + Left", hl.dsp.focus({ direction = "l" }), { description = "Focus left (group tabs first)" })
 hl.bind("SUPER + Right", hl.dsp.focus({ direction = "r" }), { description = "Focus right (group tabs first)" })
 
-hl.bind(
-	"SUPER + SHIFT + Left",
-	hl.dsp.group.move_window({ forward = false }),
-	{ description = "Move window left in group" }
-)
-hl.bind(
-	"SUPER + SHIFT + Right",
-	hl.dsp.group.move_window({ forward = true }),
-	{ description = "Move window right in group" }
-)
+-- La config de base lie déjà SUPER+SHIFT+←/→ à window.move : sans unbind, les deux
+-- binds se déclenchent et le move directionnel sort l'onglet du groupe.
+-- Dans un groupe (≥ 2 onglets) : réordonne l'onglet ; sinon : déplace la fenêtre.
+local function move_tab_or_window(forward, direction)
+	return function()
+		local win = hl.get_active_window()
+		if win and win.group and win.group.size > 1 then
+			hl.dispatch(hl.dsp.group.move_window({ forward = forward }))
+		else
+			hl.dispatch(hl.dsp.window.move({ direction = direction }))
+		end
+	end
+end
+hl.unbind("SUPER + SHIFT + Left")
+hl.unbind("SUPER + SHIFT + Right")
+hl.bind("SUPER + SHIFT + Left", move_tab_or_window(false, "l"), { description = "Move tab left in group / window left" })
+hl.bind("SUPER + SHIFT + Right", move_tab_or_window(true, "r"), { description = "Move tab right in group / window right" })
 
 hl.bind("SUPER + ALT + Left", hl.dsp.window.move({ into_group = "l" }))
 hl.bind("SUPER + ALT + Right", hl.dsp.window.move({ into_group = "r" }))
