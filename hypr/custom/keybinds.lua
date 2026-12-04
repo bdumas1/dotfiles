@@ -43,11 +43,21 @@ hl.bind("SUPER + Right", hl.dsp.focus({ direction = "r" }), { description = "Foc
 
 -- La config de base lie déjà SUPER+SHIFT+←/→ à window.move : sans unbind, les deux
 -- binds se déclenchent et le move directionnel sort l'onglet du groupe.
--- Dans un groupe (≥ 2 onglets) : réordonne l'onglet ; sinon : déplace la fenêtre.
+-- Dans un groupe (≥ 2 onglets) : réordonne l'onglet, sauf s'il est déjà au bord du
+-- groupe dans cette direction ; sinon : déplace la fenêtre (sort du groupe / change d'écran).
+local function at_group_edge(win, forward)
+	local members = win.group.members
+	if type(members) ~= "table" or #members == 0 then
+		return false
+	end
+	local edge = forward and members[#members] or members[1]
+	return edge ~= nil and edge.address == win.address
+end
+
 local function move_tab_or_window(forward, direction)
 	return function()
 		local win = hl.get_active_window()
-		if win and win.group and win.group.size > 1 then
+		if win and win.group and win.group.size > 1 and not at_group_edge(win, forward) then
 			hl.dispatch(hl.dsp.group.move_window({ forward = forward }))
 		else
 			hl.dispatch(hl.dsp.window.move({ direction = direction }))
