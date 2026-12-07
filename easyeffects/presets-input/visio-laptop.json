@@ -6,7 +6,7 @@
             "bypass": false,
             "input-gain": 0.0,
             "output-gain": 0.0,
-            "attenuation-limit": 30.0,
+            "attenuation-limit": 20.0,
             "post-filter-beta": 0.02
         }
     }
