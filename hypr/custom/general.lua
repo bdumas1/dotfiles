@@ -118,8 +118,9 @@ hl.config({
 -- L'écran est retrouvé par son modèle/numéro de série (son nom DP-x peut changer en daisy chain),
 -- et on garde la position choisie dans nwg-displays.
 --
--- Au démarrage, les écrans ne sont pas encore connus pendant la lecture de la config :
--- le hook "hyprland.start" applique alors la modeline (un clignotement au boot, sans gravité).
+-- Au démarrage, les écrans ne sont pas encore connus pendant la lecture de la config, et lors
+-- d'une reconnexion Hyprland réapplique la règle d'origine : les hooks "hyprland.start" et
+-- "monitor.added" réappliquent alors la modeline (un clignotement, sans gravité).
 --
 -- Vérifier : `hyprctl monitors` → le 24" doit afficher 59.717 Hz (et non 60.000).
 local U2414H_DESC = "DELL U2414H 292K46AP0M0L"
@@ -147,9 +148,11 @@ hl.monitor = function(rule, ...)
 	return original_monitor(rule, ...)
 end
 
-hl.on("hyprland.start", function()
+-- Applique la modeline si le U2414H n'y est pas déjà (59.717 Hz). Sans effet sinon → pas de
+-- clignotement inutile.
+local function enforce_u2414h_modeline()
 	for _, m in ipairs(hl.get_monitors()) do
-		if m.description:find(U2414H_DESC, 1, true) then
+		if m.description:find(U2414H_DESC, 1, true) and math.abs(m.refresh_rate - 59.717) > 0.01 then
 			original_monitor({
 				output = m.name,
 				mode = U2414H_MODELINE,
@@ -158,4 +161,14 @@ hl.on("hyprland.start", function()
 			})
 		end
 	end
-end)
+end
+
+-- Différé : appliqué immédiatement, Hyprland réapplique ensuite la règle de monitors.lua (60 Hz)
+-- et écrase la modeline. "monitor.added" couvre la reconnexion du 24" en daisy chain (veille du
+-- 27", rebranchement...), où la règle d'origine non patchée était réappliquée.
+local function enforce_u2414h_modeline_later()
+	hl.timer(enforce_u2414h_modeline, { timeout = 1000, type = "oneshot" })
+end
+
+hl.on("hyprland.start", enforce_u2414h_modeline_later)
+hl.on("monitor.added", enforce_u2414h_modeline_later)
