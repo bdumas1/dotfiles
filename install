@@ -63,6 +63,9 @@ link_files nwg-displays/profiles "${CONFIG_DIR}/nwg-displays/profiles"
 # visio-bose = micro du Bose QC35 II, visio-laptop = micro du ThinkPad / repli)
 # On ArchLinux, run pacman -S easyeffects deepfilternet-ladspa
 # EasyEffects suit le micro par défaut : choisir "Easy Effects Source" dans Meet/Teams/Slack
+# easyeffectsrc est réécrit en permanence par EasyEffects : git ignore ses changements locaux.
+# Pour commiter une vraie modif : git update-index --no-skip-worktree easyeffects/config/db/easyeffectsrc
+git update-index --skip-worktree easyeffects/config/db/easyeffectsrc
 [ -L "${CONFIG_DIR}/easyeffects" ] || rm -rf "${CONFIG_DIR}/easyeffects"
 link_files easyeffects/config "${CONFIG_DIR}/easyeffects"
 mkdir -p ~/.local/share/easyeffects/autoload
