@@ -59,6 +59,15 @@ mkdir -p "${CONFIG_DIR}/nwg-displays"
 [ -L "${CONFIG_DIR}/nwg-displays/profiles" ] || rm -rf "${CONFIG_DIR}/nwg-displays/profiles"
 link_files nwg-displays/profiles "${CONFIG_DIR}/nwg-displays/profiles"
 
+# EasyEffects (config + préréglages micro ; visio-bose = micro du Bose QC35 II + DeepFilterNet)
+# On ArchLinux, run pacman -S easyeffects deepfilternet-ladspa
+# Micro par défaut à choisir ensuite : wpctl set-default <id de easyeffects_source>
+[ -L "${CONFIG_DIR}/easyeffects" ] || rm -rf "${CONFIG_DIR}/easyeffects"
+link_files easyeffects/config "${CONFIG_DIR}/easyeffects"
+mkdir -p ~/.local/share/easyeffects
+[ -L ~/.local/share/easyeffects/input ] || rm -rf ~/.local/share/easyeffects/input
+link_files easyeffects/presets-input ~/.local/share/easyeffects/input
+
 # Sway
 link_files sway "${CONFIG_DIR}/sway"
 

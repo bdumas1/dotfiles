@@ -1,0 +1,13 @@
+{
+    "input": {
+        "blocklist": [],
+        "plugins_order": ["deepfilternet#0"],
+        "deepfilternet#0": {
+            "bypass": false,
+            "input-gain": 8.0,
+            "output-gain": 0.0,
+            "attenuation-limit": 30.0,
+            "post-filter-beta": 0.02
+        }
+    }
+}
