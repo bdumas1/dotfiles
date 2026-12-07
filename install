@@ -59,14 +59,17 @@ mkdir -p "${CONFIG_DIR}/nwg-displays"
 [ -L "${CONFIG_DIR}/nwg-displays/profiles" ] || rm -rf "${CONFIG_DIR}/nwg-displays/profiles"
 link_files nwg-displays/profiles "${CONFIG_DIR}/nwg-displays/profiles"
 
-# EasyEffects (config + préréglages micro ; visio-bose = micro du Bose QC35 II + DeepFilterNet)
+# EasyEffects (config + préréglages micro, chargés automatiquement selon le micro :
+# visio-bose = micro du Bose QC35 II, visio-laptop = micro du ThinkPad / repli)
 # On ArchLinux, run pacman -S easyeffects deepfilternet-ladspa
-# Micro par défaut à choisir ensuite : wpctl set-default <id de easyeffects_source>
+# EasyEffects suit le micro par défaut : choisir "Easy Effects Source" dans Meet/Teams/Slack
 [ -L "${CONFIG_DIR}/easyeffects" ] || rm -rf "${CONFIG_DIR}/easyeffects"
 link_files easyeffects/config "${CONFIG_DIR}/easyeffects"
-mkdir -p ~/.local/share/easyeffects
+mkdir -p ~/.local/share/easyeffects/autoload
 [ -L ~/.local/share/easyeffects/input ] || rm -rf ~/.local/share/easyeffects/input
 link_files easyeffects/presets-input ~/.local/share/easyeffects/input
+[ -L ~/.local/share/easyeffects/autoload/input ] || rm -rf ~/.local/share/easyeffects/autoload/input
+link_files easyeffects/autoload-input ~/.local/share/easyeffects/autoload/input
 
 # Sway
 link_files sway "${CONFIG_DIR}/sway"

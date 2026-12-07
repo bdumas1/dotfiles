@@ -1,13 +1,15 @@
 [Presets]
+inputAutoloadingFallbackPreset=visio-laptop
+inputAutoloadingUsesFallback=true
 lastLoadedInputPreset=visio-bose
 
 [StreamInputs]
 inputDevice=bluez_input.2C:41:A1:C8:C6:F0
-mostUsedPresets=visio-bose
+mostUsedPresets=visio-bose,visio-laptop
 plugins=deepfilternet#0
 pluginsListWidth=288
-useDefaultInputDevice=false
-usedPresets=visio-bose:2
+useDefaultInputDevice=true
+usedPresets=visio-bose:10,visio-laptop:1
 visiblePage=pluginsPage
 visiblePlugin=deepfilternet#0
 
